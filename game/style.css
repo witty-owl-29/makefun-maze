@@ -1,0 +1,28 @@
+/* Prism Depths page shell: one fixed 1280x800 stage, centred, no scrollbars. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #07060f; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+#stage { position: relative; width: 1280px; height: 800px; }
+#board {
+  display: block;
+  width: 1280px;
+  height: 800px;
+  border-radius: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 0 2px #2a2350;
+  cursor: pointer;
+}
+#fallback {
+  position: absolute;
+  inset: auto 0 12px 0;
+  margin: 0;
+  text-align: center;
+  color: #8f88c9;
+  font-size: 14px;
+  pointer-events: none;
+}

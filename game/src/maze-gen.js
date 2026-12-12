@@ -1,7 +1,7 @@
 // Maze generation and pathfinding. A maze is a grid of cells; each cell
 // stores a wall bitmask (N=1, E=2, S=4, W=8). Generation is a seeded
 // recursive-backtracker plus "braiding" that knocks out a few extra
-// walls, so later vaults offer looped shortcuts instead of one true path.
+// walls, so later mazes offer looped shortcuts instead of one true path.
 
 import { makeRng, randInt, shuffleWith } from './rng.js';
 

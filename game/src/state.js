@@ -13,7 +13,7 @@ export const HIT_TIME_COST = 5;
 export const TRAP_TIME_COST = 4;
 
 export function emptyInventory() {
-  return { key: 0, torch: 0, boots: 0, shield: 0, map: 0, clock: 0, gem: 0, checkpoint: 0 };
+  return { key: 0, torch: 0, boots: 0, shield: 0, map: 0, clock: 0, gem: 0, checkpoint: 0, magnet: 0, hammer: 0 };
 }
 
 /** Light radius in cells: level fog, difficulty, torches and wisps. */
@@ -111,6 +111,35 @@ function placeEnemies(run, rng, solution) {
   for (const cell of scatterCells(run.maze, rng, spec.wisps, run.start.x, run.start.y, 8, run.occupied)) {
     add('wisp', cell.x, cell.y);
   }
+  // Boulders need a straight run to roll down: score candidate cells by
+  // their longest open corridor and keep the best ones.
+  const boulderWanted = spec.boulders || 0;
+  if (boulderWanted > 0) {
+    const straightRun = (cell, dirName) => {
+      let length = 0;
+      let { x, y } = cell;
+      while (!(run.maze.walls[cellIndex(run.maze, x, y)] & DIR[dirName].bit)) {
+        x += DIR[dirName].dx;
+        y += DIR[dirName].dy;
+        length++;
+      }
+      return length;
+    };
+    const candidates = scatterCells(run.maze, rng, boulderWanted * 6, run.start.x, run.start.y, 9, run.occupied)
+      .map((cell) => {
+        const dirs = ['east', 'west', 'north', 'south']
+          .map((name) => ({ name, len: straightRun(cell, name) }))
+          .sort((p, q) => q.len - p.len);
+        return { cell, dir: dirs[0].name, len: dirs[0].len };
+      })
+      .sort((p, q) => q.len - p.len);
+    for (const pick of candidates.slice(0, boulderWanted)) {
+      add('boulder', pick.cell.x, pick.cell.y, { rollDir: pick.dir });
+    }
+  }
+  for (const cell of scatterCells(run.maze, rng, spec.bees || 0, run.start.x, run.start.y, 9, run.occupied)) {
+    add('bee', cell.x, cell.y, { axis: 0 });
+  }
   const trapSpots = solution.filter((c, i) => i > 5 && i < solution.length - 3 && i % 6 === 0);
   for (let i = 0; i < Math.min(spec.traps, trapSpots.length); i++) {
     const cell = trapSpots[Math.floor((i + 0.5) * trapSpots.length / Math.max(1, Math.min(spec.traps, trapSpots.length)))];
@@ -161,6 +190,8 @@ export function createRun(spec, mode, difficultyId) {
   scatterPickups(run, rng, 'shield', 1, 6);
   scatterPickups(run, rng, 'map', 1, 7);
   scatterPickups(run, rng, 'checkpoint', 1, 8);
+  scatterPickups(run, rng, 'magnet', 1, 6);
+  scatterPickups(run, rng, 'hammer', 1, 7);
   placeEnemies(run, rng, solution);
   revealAround(run);
   return run;
@@ -176,7 +207,7 @@ function applyPickup(run, pickup) {
   const at = { x: pickup.x, y: pickup.y };
   if (pickup.kind === 'gem') {
     run.gems++;
-    addPopup(run, 'GEM ' + run.gems + '/' + run.gemsTotal, at.x, at.y, '#22d3ee');
+    addPopup(run, 'BERRY ' + run.gems + '/' + run.gemsTotal, at.x, at.y, '#e11d48');
   } else if (pickup.kind === 'key') {
     run.keys++;
     addPopup(run, 'BRASS KEY!', at.x, at.y, '#fbbf24');
@@ -199,7 +230,23 @@ function applyPickup(run, pickup) {
     addPopup(run, run.mode === 'sprint' ? '+10s TIME' : '-5s TIME', at.x, at.y, '#f0abfc');
   } else if (pickup.kind === 'checkpoint') {
     run.respawn = { x: at.x, y: at.y };
-    addPopup(run, 'WAYSTONE SET', at.x, at.y, '#a3e635');
+    addPopup(run, 'PICNIC FLAG SET', at.x, at.y, '#65a30d');
+  } else if (pickup.kind === 'magnet') {
+    let pulled = 0;
+    for (const other of run.pickups) {
+      if (other.kind === 'gem' && !other.taken
+        && Math.abs(other.x - at.x) + Math.abs(other.y - at.y) <= 3) {
+        other.taken = true;
+        run.gems++;
+        run.inventory.gem++;
+        pulled++;
+      }
+    }
+    addPopup(run, 'MAGNET +' + pulled + ' BERRIES', at.x, at.y, '#dc2626');
+  } else if (pickup.kind === 'hammer') {
+    const before = run.enemies.length;
+    run.enemies = run.enemies.filter((e) => e.kind !== 'trap');
+    addPopup(run, 'SMASHED ' + (before - run.enemies.length) + ' THORNS!', at.x, at.y, '#92400e');
   }
   run.events.push('pickup:' + pickup.kind);
 }
@@ -291,7 +338,7 @@ export function gateClosed(run, gate) {
 
 function checkContactHazards(run) {
   for (const e of run.enemies) {
-    if ((e.kind === 'patroller' || e.kind === 'chaser' || e.kind === 'wisp')
+    if ((e.kind === 'patroller' || e.kind === 'chaser' || e.kind === 'wisp' || e.kind === 'boulder' || e.kind === 'bee')
       && e.x === run.player.x && e.y === run.player.y) {
       hazardHit(run, e.kind.toUpperCase(), HIT_TIME_COST);
       return;
@@ -345,10 +392,44 @@ function stepEnemy(run, enemy) {
       enemy.x = pick.x;
       enemy.y = pick.y;
     }
+  } else if (enemy.kind === 'boulder') {
+    // Rolls straight until a wall, then bounces back the other way;
+    // in a dead pocket it turns a corner instead of stalling.
+    const walls = run.maze.walls[cellIndex(run.maze, enemy.x, enemy.y)];
+    const opposite = { east: 'west', west: 'east', north: 'south', south: 'north' };
+    const order = [enemy.rollDir, opposite[enemy.rollDir], 'north', 'south', 'east', 'west'];
+    for (const name of order) {
+      if (!(walls & DIR[name].bit)) {
+        enemy.rollDir = name;
+        enemy.x += DIR[name].dx;
+        enemy.y += DIR[name].dy;
+        break;
+      }
+    }
+  } else if (enemy.kind === 'bee') {
+    // Zigzag hunt: step toward the player, alternating a horizontal and
+    // a vertical preference each move so the flight path weaves.
+    enemy.axis = (enemy.axis || 0) + 1;
+    const dist = bfsDistances(run.maze, run.player.x, run.player.y, null);
+    const here = dist[cellIndex(run.maze, enemy.x, enemy.y)];
+    if (here > 0) {
+      const wantHorizontal = enemy.axis % 2 === 0;
+      const options = openNeighbours(run.maze, enemy.x, enemy.y)
+        .filter((n) => dist[cellIndex(run.maze, n.x, n.y)] < here)
+        .sort((p, q) => {
+          const pHoriz = p.y === enemy.y ? 0 : 1;
+          const qHoriz = q.y === enemy.y ? 0 : 1;
+          return wantHorizontal ? pHoriz - qHoriz : qHoriz - pHoriz;
+        });
+      if (options.length) {
+        enemy.x = options[0].x;
+        enemy.y = options[0].y;
+      }
+    }
   }
 }
 
-const ENEMY_PERIOD = { patroller: 0.55, chaser: 0.62, wisp: 0.8, sentry: 0.9 };
+const ENEMY_PERIOD = { patroller: 0.55, chaser: 0.62, wisp: 0.8, sentry: 0.9, boulder: 0.48, bee: 0.66 };
 
 /** Advance timers and hazards by dt seconds. */
 export function tickRun(run, dt) {

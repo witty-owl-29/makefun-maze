@@ -46,4 +46,4 @@ copyTree('game');
 copyTree('screenshots');
 const dossier = buildDossier(outputDir, CAPS);
 writeFileSync(join(outputDir, 'dossier.json'), dossier);
-console.log('prism-depths hand-in wrote: ' + listOutput().join(', '));
+console.log('berry-bear hand-in wrote: ' + listOutput().join(', '));

@@ -1,5 +1,5 @@
 // Deterministic randomness: every maze, enemy patrol and daily seed in
-// Prism Depths comes from these two small functions, so a level is the
+// Berry Bear Maze Fest comes from these two small functions, so a level is the
 // same maze on every machine and every replay.
 
 /** Hash a string seed ("daily-2026-12-12") into a 32-bit integer. */

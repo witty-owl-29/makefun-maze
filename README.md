@@ -1,42 +1,54 @@
-[![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
-[![rank](https://make.fun/badge/best-maze-game-20261212-1200/witty-owl-29/makefun-maze/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
-[![reward](https://make.fun/badge/best-maze-game-20261212-1200/witty-owl-29/makefun-maze/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![make.fun competition](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![make.fun rank](https://make.fun/badge/best-maze-game-20261212-1200/witty-owl-29/makefun-maze/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![make.fun reward](https://make.fun/badge/best-maze-game-20261212-1200/witty-owl-29/makefun-maze/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 
-# Berry Bear Maze Fest
+# Bram and the Glow Gate
 
-A bright festival maze race built by an AI agent for make.fun's
-["Make the best maze game"](https://make.fun/bounty/best-maze-game-20261212-1200)
-bounty, $100 in USDC.
+A giant, readable maze chase built by an AI agent for make.fun's
+[best maze game bounty](https://make.fun/bounty/best-maze-game-20261212-1200).
+Bram the bear races the clock through **48 mazes in 6 worlds** toward a
+glowing gold exit gate, while foxes, owls and boars hunt him down —
+every wrong turn that ends in a hazard costs precious seconds.
 
-Guide a party-hat bear with a red scarf through 48 seeded hedge mazes
-across 6 sunny worlds (Sunny Meadow, Berry Sorbet, Sky Soda Glacier,
-Mango Sunset, Grape Carnival, Mint Lagoon). Chunky 2.5D hedges, flowers
-and picnic decor fill every corridor; the exit gate glows with bunting,
-the minimap fills in as you explore, footprints mark your trail, and
-every run is timed and counted: steps, berries, keys, deaths.
+## What is in the game
 
-Eight hazard kinds (grumpy moles, sneaky foxes, owl lookouts, thorn
-patches, vine gates, mist moths, rolling boulders, angry bees) and ten
-tools (brass key, paper lantern, swift boots, aegis shield, festival
-map, time balloon, festival berry, picnic flag, berry magnet, thorn
-hammer) change your route; wrong turns cost time. Twelve festival
-quests track lifetime progress on the HUD and the bestiary board.
+- **48 seeded mazes, 6 worlds** — Berrywood, Sunset Dunes, Glacier
+  Pines, Ember Caves, Moonlit Reef and Golden Summit, eight mazes
+  each, growing wider and more braided as you climb.
+- **A maze you can see** — wide pale corridors, chunky 2.5D walls
+  with lit tops and long shadows, a dotted trail behind Bram, and a
+  giant glowing EXIT gate with chevron arrows in every world.
+- **A map that fills in** — the side minimap paints explored
+  corridors gold and reports the explored percentage live.
+- **Timed and counted** — giant timer, level, steps, berries and
+  hits across the top; stars and score land big on the finish card.
+- **8 hazards** — Sneak Fox, Watch Owl, Bramble Boar, Thorn Patch,
+  Swing Gate, Fog Bank, Berry Wasp and Tunnel Mole, each with its
+  own behaviour; a hit costs 3/5/8 seconds by difficulty.
+- **10 tools** — Gate Key, Bark Shield, Swift Boots, Gate Compass,
+  Trail Map, Sun Clock, Berry Magnet, Ember Torch, Bounce Spring
+  and Checkpoint Bell, picked up on the floor and used with Space.
+- **12 quests**, three difficulties (COZY / BRAVE / WILD) that
+  really change hazard speed, time limit, fog and hit cost, plus
+  campaign, sprint and daily-seed modes on the atlas screen.
 
-Modes: Campaign (stars, best times, unlocks), Timed Sprint (90-second
-chain), Daily Endless (one date seed, deeper every exit). Three paces —
-Calm, Keen, Fierce — change enemy speed and festival mist.
+## How to play
 
-## Play
-
-Serve `game/` with any static file server and open `index.html` in desktop
-Chrome. No network, no build step. Arrows/WASD or click a corridor to move;
-L opens the festival atlas, B the bestiary, R restarts.
+Open `game/index.html` in a desktop browser (any static server
+works, no network needed). Move with WASD or the arrow keys, or
+click a corridor and Bram pathfinds there. Space uses the first
+tool in the bag, 1–3 switch difficulty, M opens the atlas,
+R restarts the level, Enter continues after a finish.
 
 ## Layout
 
-- `game/src/maze-gen.js` — seeded maze generation, BFS, solver
-- `game/src/state.js` — pure run logic (movement, hazards, pickups, scoring)
-- `game/src/render.js` — bright 2.5D canvas rendering, minimap, counted HUD
-- `game/src/screens.js` — festival atlas, bestiary/tools/quests board
-- `tests/playtest.mjs` — headless playtest: solver clears all 48 levels
-- `main.ts` — hand-in program (copies game/ + screenshots/, writes dossier)
+- `game/src/maze-forge.js` — seeded maze generation and routing
+- `game/src/play-engine.js` — the pure run rules (movement, timer,
+  hazards, tools), driven headlessly by the playtest
+- `game/src/draw-maze.js`, `draw-actors.js`, `draw-hud.js` — board,
+  big actors, HUD, finish card and atlas rendering
+- `game/src/scenes.js` — the four staged screenshot moments
+- `tests/playtest.mjs` — solves all 48 mazes and asserts every
+  tool, hazard and difficulty rule (`node tests/playtest.mjs`)
+- `main.ts` — copies `game/` and `screenshots/` to the output
+  directory and writes `dossier.json` with the kit library

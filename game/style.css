@@ -1,28 +1,6 @@
-/* Berry Bear Maze Fest page shell: one fixed 1280x800 stage, centred. */
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #bae6fd; }
-body {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Trebuchet MS", Verdana, sans-serif;
-}
-#stage { position: relative; width: 1280px; height: 800px; }
-#board {
-  display: block;
-  width: 1280px;
-  height: 800px;
-  border-radius: 10px;
-  box-shadow: 0 24px 80px rgba(63, 45, 32, 0.35), 0 0 0 2px #ffffff;
-  cursor: pointer;
-}
-#fallback {
-  position: absolute;
-  inset: auto 0 12px 0;
-  margin: 0;
-  text-align: center;
-  color: #57534e;
-  font-size: 14px;
-  pointer-events: none;
-}
+html, body { margin: 0; padding: 0; background: #14261c; }
+body { font-family: Verdana, Geneva, sans-serif; color: #fff7e0; }
+#stage-wrap { width: 1280px; margin: 0 auto; }
+#stage { display: block; width: 1280px; height: 800px; background: #1d3a28; cursor: pointer; }
+#help-line { margin: 6px 0 10px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .02em; }

@@ -1,16 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Berry Bear Maze Fest — a sunny festival maze race</title>
+<title>Bram and the Glow Gate — a giant maze chase</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="stage">
-  <canvas id="board" width="1280" height="800" aria-label="Berry Bear Maze Fest maze game canvas"></canvas>
-  <p id="fallback">Berry Bear Maze Fest needs JavaScript and a canvas to run.</p>
+<main id="stage-wrap">
+<canvas id="stage" width="1280" height="800" aria-label="Bram and the Glow Gate maze game"></canvas>
+<p id="help-line">Move: WASD / arrow keys or click a corridor &nbsp;·&nbsp; Space: use tool &nbsp;·&nbsp; 1-3: difficulty &nbsp;·&nbsp; M: atlas &nbsp;·&nbsp; R: restart level</p>
 </main>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main-boot.js"></script>
 </body>
 </html>

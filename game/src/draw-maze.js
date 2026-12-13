@@ -5,8 +5,8 @@ import { drawBear, drawHazard, drawBerry, drawToolBadge, roundRect } from './dra
 import { TOOLS } from './tools-quests.js';
 import { exploredPercent } from './play-engine.js';
 
-export const BOARD = { x: 24, y: 112, w: 876, h: 664 };
-export const PANEL = { x: 920, y: 112, w: 336, h: 664 };
+export const BOARD = { x: 18, y: 152, w: 912, h: 590 };
+export const PANEL = { x: 946, y: 152, w: 316, h: 590 };
 
 export function cellGeometry(maze) {
   const sx = BOARD.w / maze.cols, sy = BOARD.h / maze.rows;
@@ -19,16 +19,40 @@ export function cellCentre(geo, cell) {
 
 function wallSegment(ctx, x1, y1, x2, y2, thick, world) {
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(15,35,20,0.35)'; ctx.lineWidth = thick;
-  ctx.beginPath(); ctx.moveTo(x1 + 7, y1 + 10); ctx.lineTo(x2 + 7, y2 + 10); ctx.stroke();
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  ctx.strokeStyle = 'rgba(8,22,14,0.45)'; ctx.lineWidth = thick * 1.04;
+  ctx.beginPath(); ctx.moveTo(x1 + 9, y1 + 13); ctx.lineTo(x2 + 9, y2 + 13); ctx.stroke();
   ctx.strokeStyle = world.wallShade; ctx.lineWidth = thick;
-  ctx.beginPath(); ctx.moveTo(x1, y1 + thick * 0.34); ctx.lineTo(x2, y2 + thick * 0.34); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1 + thick * 0.38); ctx.lineTo(x2, y2 + thick * 0.38); ctx.stroke();
   ctx.strokeStyle = world.wallSide; ctx.lineWidth = thick;
-  ctx.beginPath(); ctx.moveTo(x1, y1 + thick * 0.16); ctx.lineTo(x2, y2 + thick * 0.16); ctx.stroke();
-  ctx.strokeStyle = world.wallTop; ctx.lineWidth = thick * 0.92;
+  ctx.beginPath(); ctx.moveTo(x1, y1 + thick * 0.18); ctx.lineTo(x2, y2 + thick * 0.18); ctx.stroke();
+  const face = ctx.createLinearGradient(
+    x1 - nx * thick * 0.5, y1 - ny * thick * 0.5,
+    x1 + nx * thick * 0.5, y1 + ny * thick * 0.5);
+  face.addColorStop(0, world.wallGlow || world.wallTop);
+  face.addColorStop(0.45, world.wallTop);
+  face.addColorStop(1, world.wallSide);
+  ctx.strokeStyle = face; ctx.lineWidth = thick * 0.94;
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(3, thick * 0.2);
-  ctx.beginPath(); ctx.moveTo(x1, y1 - thick * 0.24); ctx.lineTo(x2, y2 - thick * 0.24); ctx.stroke();
+  const seed = Math.abs(Math.round(x1 * 3 + y1 * 7 + x2 + y2 * 5));
+  const speckles = Math.max(2, Math.floor(len / 17));
+  for (let i = 0; i < speckles; i++) {
+    const t = (i + 0.5) / speckles;
+    const wobble = (((seed >> (i % 9)) + i * 37) % 11) / 11 - 0.5;
+    const px = x1 + dx * t + nx * wobble * thick * 0.55;
+    const py = y1 + dy * t + ny * wobble * thick * 0.55;
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.30)' : 'rgba(0,0,0,0.20)';
+    ctx.beginPath();
+    ctx.arc(px, py, thick * (0.09 + (i % 3) * 0.03), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = Math.max(3, thick * 0.2);
+  ctx.beginPath();
+  ctx.moveTo(x1 - nx * thick * 0.26, y1 - ny * thick * 0.26);
+  ctx.lineTo(x2 - nx * thick * 0.26, y2 - ny * thick * 0.26);
+  ctx.stroke();
 }
 
 export function drawGlowGate(ctx, cx, cy, size, pulse) {
@@ -75,14 +99,25 @@ export function drawBoard(ctx, run, view) {
   roundRect(ctx, BOARD.x - 10, BOARD.y - 10, BOARD.w + 20, BOARD.h + 20, 26);
   ctx.fillStyle = world.wallShade; ctx.fill();
   roundRect(ctx, geo.ox - 6, geo.oy - 6, geo.sx * maze.cols + 12, geo.sy * maze.rows + 12, 18);
-  ctx.fillStyle = world.floor; ctx.fill();
+  const floorGrad = ctx.createLinearGradient(0, geo.oy, 0, geo.oy + geo.sy * maze.rows);
+  floorGrad.addColorStop(0, world.floor);
+  floorGrad.addColorStop(1, world.floorDeep || world.floorAlt);
+  ctx.fillStyle = floorGrad; ctx.fill();
   for (const cell of maze.cells) {
     if ((cell.x + cell.y) % 2 === 0) continue;
-    ctx.fillStyle = world.floorAlt;
+    ctx.fillStyle = 'rgba(255,255,255,0.20)';
     ctx.fillRect(geo.ox + cell.x * geo.sx, geo.oy + cell.y * geo.sy, geo.sx, geo.sy);
   }
+  const pool = ctx.createRadialGradient(
+    geo.ox + geo.sx * maze.cols * 0.72, geo.oy + geo.sy * maze.rows * 0.2, 30,
+    geo.ox + geo.sx * maze.cols * 0.72, geo.oy + geo.sy * maze.rows * 0.2,
+    geo.sx * maze.cols * 0.75);
+  pool.addColorStop(0, 'rgba(255,255,255,0.28)');
+  pool.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = pool;
+  ctx.fillRect(geo.ox, geo.oy, geo.sx * maze.cols, geo.sy * maze.rows);
   for (const berry of run.berries) {
-    if (!berry.got) { const c = cellCentre(geo, berry); drawBerry(ctx, c.x, c.y, geo.size * 0.21); }
+    if (!berry.got) { const c = cellCentre(geo, berry); drawBerry(ctx, c.x, c.y, geo.size * 0.26); }
   }
   for (const item of run.toolsOnFloor) {
     if (item.got) continue;
@@ -95,10 +130,10 @@ export function drawBoard(ctx, run, view) {
     const step = Math.max(1, Math.floor(run.trail.length / 60));
     for (let i = 0; i < run.trail.length; i += step) {
       const c = cellCentre(geo, run.trail[i]);
-      ctx.beginPath(); ctx.arc(c.x, c.y, geo.size * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(c.x, c.y, geo.size * 0.12, 0, Math.PI * 2); ctx.fill();
     }
   }
-  const thick = Math.max(13, geo.size * 0.3);
+  const thick = Math.max(13, geo.size * 0.27);
   for (const cell of maze.cells) {
     const x0 = geo.ox + cell.x * geo.sx, y0 = geo.oy + cell.y * geo.sy;
     const x1 = x0 + geo.sx, y1 = y0 + geo.sy;
@@ -116,47 +151,57 @@ export function drawBoard(ctx, run, view) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('GO', startC.x, startC.y + 1);
   const exitC = cellCentre(geo, maze.exit);
-  drawGlowGate(ctx, exitC.x - geo.size * 0.28, exitC.y + geo.size * 0.34, geo.size * 0.86, view.pulse || 0);
-  ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const gateSize = geo.size * 1.22;
+  const gateX = Math.min(exitC.x - geo.size * 0.2,
+    BOARD.x + BOARD.w - gateSize * 0.72);
+  const gateY = Math.max(exitC.y + geo.size * 0.3,
+    BOARD.y + gateSize * 0.92);
+  drawGlowGate(ctx, gateX, gateY, gateSize, view.pulse || 0);
+  ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (let i = 0; i < 3; i++) {
-    const ax = exitC.x - geo.sx * (1.05 + i * 0.58);
-    const ay = exitC.y + geo.size * 0.34;
-    ctx.globalAlpha = 0.95 - i * 0.28;
+    const ax = gateX - geo.sx * (1.15 + i * 0.62);
+    ctx.globalAlpha = 0.98 - i * 0.26;
     ctx.beginPath();
-    ctx.moveTo(ax - geo.size * 0.2, ay - geo.size * 0.3);
-    ctx.lineTo(ax + geo.size * 0.22, ay);
-    ctx.lineTo(ax - geo.size * 0.2, ay + geo.size * 0.3);
+    ctx.moveTo(ax - geo.size * 0.26, gateY - geo.size * 0.42);
+    ctx.lineTo(ax + geo.size * 0.3, gateY);
+    ctx.lineTo(ax - geo.size * 0.26, gateY + geo.size * 0.42);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
   for (const hazard of run.hazards) {
-    const c = cellCentre(geo, hazard);
+    const raw = cellCentre(geo, hazard);
+    const c = {
+      x: Math.max(BOARD.x + geo.size * 0.55,
+        Math.min(BOARD.x + BOARD.w - geo.size * 0.55, raw.x)),
+      y: Math.max(BOARD.y + geo.size * 0.55,
+        Math.min(BOARD.y + BOARD.h - geo.size * 0.55, raw.y)),
+    };
     if (view.chaseLines) {
-      ctx.strokeStyle = 'rgba(216,31,38,0.65)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(216,31,38,0.7)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
       for (let i = -1; i <= 1; i++) {
         ctx.beginPath();
-        ctx.moveTo(c.x - geo.size * 0.55, c.y + i * geo.size * 0.24);
-        ctx.lineTo(c.x - geo.size * 1.15, c.y + i * geo.size * 0.3);
+        ctx.moveTo(c.x - geo.size * 0.72, c.y + i * geo.size * 0.3);
+        ctx.lineTo(c.x - geo.size * 1.45, c.y + i * geo.size * 0.38);
         ctx.stroke();
       }
     }
-    drawHazard(ctx, hazard.kind, c.x, c.y, geo.size * 0.46);
+    drawHazard(ctx, hazard.kind, c.x, c.y, geo.size * 0.62);
   }
   const bearC = view.bearAt || cellCentre(geo, run.player);
   if (run.shieldUp || view.shieldRing) {
-    ctx.strokeStyle = 'rgba(80,190,255,0.95)'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(bearC.x, bearC.y, geo.size * 0.78, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(80,190,255,0.95)'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.arc(bearC.x, bearC.y, geo.size * 1.02, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = 'rgba(80,190,255,0.16)';
-    ctx.beginPath(); ctx.arc(bearC.x, bearC.y, geo.size * 0.78, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bearC.x, bearC.y, geo.size * 1.02, 0, Math.PI * 2); ctx.fill();
   }
   drawBear(ctx, bearC.x, bearC.y, geo.size * (view.bearScale || 0.58), view.mood || 'happy');
   for (const floater of run.floaters) {
     const c = cellCentre(geo, floater);
-    ctx.font = '900 ' + Math.round(geo.size * 0.62) + 'px Verdana, sans-serif';
+    ctx.font = '900 ' + Math.round(geo.size * 0.88) + 'px Verdana, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 8; ctx.strokeStyle = '#ffffff';
-    const fy = c.y - geo.size * 0.95;
-    const fx = c.x + geo.size * 0.3;
+    ctx.lineWidth = 11; ctx.strokeStyle = '#ffffff';
+    const fy = c.y - geo.size * 1.52;
+    const fx = c.x + geo.size * 0.58;
     ctx.strokeText(floater.text, fx, fy);
     ctx.fillStyle = floater.colour; ctx.fillText(floater.text, fx, fy);
   }
@@ -185,7 +230,7 @@ export function drawMinimap(ctx, run, x, y, w, h) {
   ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 24px Verdana, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = '900 27px Verdana, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText('MAP ' + exploredPercent(run) + '%', x + 16, y + 24);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd23e'; ctx.fillText('EXIT', x + w - 16, y + 24);

@@ -54,7 +54,7 @@ export function coverScene() {
   run.bag = ['shield', 'compass', 'clock'];
   run.floaters = [{ text: '-5s', x: run.player.x, y: run.player.y, colour: '#d81f26' }];
   return { run, view: { pulse: 0.6, chaseLines: true, mood: 'worried',
-    bearScale: 0.64, litTools: ['shield', 'compass', 'clock', 'boots'] } };
+    bearScale: 0.86, litTools: ['shield', 'compass', 'clock', 'boots', 'map'] } };
 }
 
 export function finishScene() {
@@ -81,7 +81,7 @@ export function emberScene() {
   run.bag = ['key', 'magnet', 'torch', 'spring'];
   run.floaters = [{ text: '+10s', x: run.player.x, y: run.player.y, colour: '#2e9e5b' }];
   return { run, view: { pulse: 0.4, chaseLines: true, mood: 'worried',
-    bearScale: 0.64, shieldRing: true,
+    bearScale: 0.86, shieldRing: true,
     litTools: ['key', 'shield', 'magnet', 'torch', 'spring', 'compass'] } };
 }
 

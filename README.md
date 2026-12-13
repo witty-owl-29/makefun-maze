@@ -15,9 +15,13 @@ every wrong turn that ends in a hazard costs precious seconds.
 - **48 seeded mazes, 6 worlds** — Berrywood, Sunset Dunes, Glacier
   Pines, Ember Caves, Moonlit Reef and Golden Summit, eight mazes
   each, growing wider and more braided as you climb.
-- **A maze you can see** — wide pale corridors, chunky 2.5D walls
-  with lit tops and long shadows, a dotted trail behind Bram, and a
-  giant glowing EXIT gate with chevron arrows in every world.
+- **A maze you can see** — wide pale corridors, textured 2.5D walls
+  with gradient faces, speckled tops and long shadows, a dotted
+  trail behind a giant Bram, three big chasers on his heels with
+  the seconds they tax floating overhead, and a huge glowing EXIT
+  gate with chevron arrows in every world. One gold banner states
+  the rule; the footer counts all 48 mazes, 6 worlds, 8 chasers,
+  10 tools and 12 quests.
 - **A map that fills in** — the side minimap paints explored
   corridors gold and reports the explored percentage live.
 - **Timed and counted** — giant timer, level, steps, berries and

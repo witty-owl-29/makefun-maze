@@ -12,7 +12,7 @@ const params = new URLSearchParams(location.search);
 const shot = Number(params.get('shot') || 0);
 
 let run = newRun(1, 1);
-let view = { pulse: 0, mood: 'happy', bearScale: 0.6, litTools: [] };
+let view = { pulse: 0, mood: 'happy', bearScale: 0.8, litTools: [] };
 let showAtlas = false;
 let lastStamp = performance.now();
 let hazardClock = 0;
